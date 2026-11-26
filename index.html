@@ -12,5 +12,6 @@ async function openGuide(){
   const frame=document.createElement('iframe');frame.title='Интерактивный гайд Dota 1×6';frame.src=URL.createObjectURL(new Blob([plain],{type:'text/html;charset=utf-8'}));document.body.replaceChildren(frame);
  }catch{msg.textContent='Не удалось открыть гайд. Проверь подключение и скопируй ссылку целиком.';}
 }
+window.addEventListener('hashchange',()=>location.reload());
 openGuide();
 </script></html>
