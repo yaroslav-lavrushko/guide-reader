@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Личный гайд</title><style>*{box-sizing:border-box}body{margin:0;background:#171719;color:#f2e6da;font:17px/1.5 system-ui}main{max-width:35em;margin:16vh auto;padding:24px}iframe{border:0;position:fixed;inset:0;width:100%;height:100%}</style><main><h1>Личный гайд</h1><p id="msg">Открой полную ссылку с ключом доступа.</p></main><script>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Личный гайд</title><style>*{box-sizing:border-box}body{margin:0;background:#171719;color:#f2e6da;font:17px/1.5 system-ui}main{max-width:35em;margin:16vh auto;padding:24px}iframe{border:0;position:fixed;inset:0;width:100%;height:100%}</style><main><h1>Личный гайд</h1><p id="msg" role="status">Открой полную ссылку с ключом доступа.</p><progress id="progress" hidden></progress><button id="retry" hidden>Повторить</button></main><script>
 async function openGuide(){
  const token=location.hash.slice(1);
  if(!/^[A-Za-z0-9_-]{43}$/.test(token))return;
@@ -6,12 +6,24 @@ async function openGuide(){
   msg.textContent='Открываем гайд…';
   const bytes=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),v=>v.charCodeAt(0));
   const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
-  const res=await fetch('./guide.bin?revision=board-2',{cache:'no-store'});if(!res.ok)throw Error();
-  const data=new Uint8Array(await res.arrayBuffer());
+  const res=await fetch('./guide-1512705d0111d9b0219c.bin',{cache:'force-cache'});
+  if(!res.ok)throw Error();
+  const total=Number(res.headers.get('content-length'));
+  const reader=res.body.getReader(),chunks=[];let loaded=0;
+  progress.hidden=false;
+  while(true){
+   const {done,value}=await reader.read();if(done)break;
+   chunks.push(value);loaded+=value.length;
+   if(total>0){progress.max=total;progress.value=loaded;}
+   msg.textContent='Загрузка гайда · '+Math.round(loaded/1024)+' КБ';
+  }
+  const data=new Uint8Array(await new Blob(chunks).arrayBuffer());
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12));
-  const frame=document.createElement('iframe');frame.title='Интерактивный гайд Dota 1×6';frame.src=URL.createObjectURL(new Blob([plain],{type:'text/html;charset=utf-8'}));document.body.replaceChildren(frame);
- }catch{msg.textContent='Не удалось открыть гайд. Проверь подключение и скопируй ссылку целиком.';}
+  const html=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+  const frame=document.createElement('iframe');frame.title='Интерактивный гайд Dota 1×6';frame.src=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));document.body.replaceChildren(frame);
+ }catch{progress.hidden=true;retry.hidden=false;msg.textContent='Не удалось открыть гайд. Проверь подключение и скопируй ссылку целиком.';}
 }
+retry.onclick=()=>location.reload();
 window.addEventListener('hashchange',()=>location.reload());
 openGuide();
 </script></html>
