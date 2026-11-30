@@ -6,7 +6,7 @@ async function openGuide(){
   msg.textContent='Открываем гайд…';
   const bytes=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),v=>v.charCodeAt(0));
   const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
-  const res=await fetch('./guide.bin?revision=combat-1',{cache:'no-store'});if(!res.ok)throw Error();
+  const res=await fetch('./guide.bin?revision=board-2',{cache:'no-store'});if(!res.ok)throw Error();
   const data=new Uint8Array(await res.arrayBuffer());
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12));
   const frame=document.createElement('iframe');frame.title='Интерактивный гайд Dota 1×6';frame.src=URL.createObjectURL(new Blob([plain],{type:'text/html;charset=utf-8'}));document.body.replaceChildren(frame);
