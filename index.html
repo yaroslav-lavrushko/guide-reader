@@ -6,7 +6,7 @@ async function openGuide(){
   msg.textContent='Открываем гайд…';
   const bytes=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),v=>v.charCodeAt(0));
   const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
-  const res=await fetch('./guide-9b04c48d5927fd5edafd.bin',{cache:'force-cache'});
+  const res=await fetch('./guide-9e4f2059d048c1a2e591.bin',{cache:'force-cache'});
   if(!res.ok)throw Error();
   const total=Number(res.headers.get('content-length'));
   const reader=res.body.getReader(),chunks=[];let loaded=0;
@@ -20,7 +20,9 @@ async function openGuide(){
   const data=new Uint8Array(await new Blob(chunks).arrayBuffer());
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12));
   const html=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).blob();
-  const frame=document.createElement('iframe');frame.title='Интерактивный гайд Dota 1×6';frame.src=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));document.body.replaceChildren(frame);
+  const frame=document.createElement('iframe');frame.title='Интерактивный гайд Dota 1×6';const guideUrl=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  const showMap=new URLSearchParams(location.search).get('view')==='map';
+  frame.src=showMap?guideUrl+'#axe/W/zakup/map/farm':guideUrl;document.body.replaceChildren(frame);
  }catch{progress.hidden=true;retry.hidden=false;msg.textContent='Не удалось открыть гайд. Проверь подключение и скопируй ссылку целиком.';}
 }
 retry.onclick=()=>location.reload();
