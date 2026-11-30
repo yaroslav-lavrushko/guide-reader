@@ -6,7 +6,7 @@ async function openGuide(){
   msg.textContent='Открываем гайд…';
   const bytes=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),v=>v.charCodeAt(0));
   const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
-  const res=await fetch('./guide-622aa391654b65c83326.bin',{cache:'force-cache'});
+  const res=await fetch('./guide-0fc741ffa389a8df357c.bin',{cache:'force-cache'});
   if(!res.ok)throw Error();
   const total=Number(res.headers.get('content-length'));
   const reader=res.body.getReader(),chunks=[];let loaded=0;
