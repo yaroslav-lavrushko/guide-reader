@@ -6,7 +6,7 @@ async function openGuide(){
   msg.textContent='Открываем гайд…';
   const bytes=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),v=>v.charCodeAt(0));
   const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
-  const res=await fetch('./guide-9bb589bde71a4b5d5a1f.bin',{cache:'force-cache'});
+  const res=await fetch('./guide-ef703202bcb29166ee26.bin',{cache:'force-cache'});
   if(!res.ok)throw Error();
   const total=Number(res.headers.get('content-length'));
   const reader=res.body.getReader(),chunks=[];let loaded=0;
@@ -25,7 +25,7 @@ async function openGuide(){
   window.readGuide=source=>source===frame.contentWindow?content:'';
   const params=new URLSearchParams(location.search);
   const showMap=params.get('view')==='map',hero=params.get('hero')||'';
-  frame.src='./viewer.html'+(showMap?'#axe/W/zakup/map/farm':/^[a-z_]+$/.test(hero)?'#'+hero+'//zakup':'');document.body.replaceChildren(frame);
+  frame.src='./viewer.html'+(params.get('view')==='compare'?'?view=compare':'')+(showMap?'#axe/W/zakup/map/farm':/^[a-z_]+$/.test(hero)?'#'+hero+'//zakup':'');document.body.replaceChildren(frame);
  }catch{progress.hidden=true;retry.hidden=false;msg.textContent='Не удалось открыть гайд. Проверь подключение и скопируй ссылку целиком.';}
 }
 retry.onclick=()=>location.reload();
